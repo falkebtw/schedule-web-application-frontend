@@ -1,0 +1,104 @@
+.sheet0 col.c1 { width: 4.6%; }
+.sheet0 col.c2 { width: 4.6%; }
+.sheet0 col.c3 { width: 11.098%; }
+.sheet0 col.c4 { width: 7.062%; }
+.sheet0 col.c5 { width: 11.098%; }
+.sheet0 col.c6 { width: 7.062%; }
+.sheet0 col.c7 { width: 11.098%; }
+.sheet0 col.c8 { width: 7.062%; }
+.sheet0 col.c9 { width: 11.098%; }
+.sheet0 col.c10 { width: 7.062%; }
+.sheet0 col.c11 { width: 11.098%; }
+.sheet0 col.c12 { width: 7.062%; }
+.sheet1 col.c1 { width: 4.6%; }
+.sheet1 col.c2 { width: 4.6%; }
+.sheet1 col.c3 { width: 11.184%; }
+.sheet1 col.c4 { width: 6.976%; }
+.sheet1 col.c5 { width: 11.184%; }
+.sheet1 col.c6 { width: 6.976%; }
+.sheet1 col.c7 { width: 11.184%; }
+.sheet1 col.c8 { width: 6.976%; }
+.sheet1 col.c9 { width: 11.184%; }
+.sheet1 col.c10 { width: 6.976%; }
+.sheet1 col.c11 { width: 11.184%; }
+.sheet1 col.c12 { width: 6.976%; }
+.sheet2 col.c1 { width: 4.6%; }
+.sheet2 col.c2 { width: 4.6%; }
+.sheet2 col.c3 { width: 11.184%; }
+.sheet2 col.c4 { width: 6.976%; }
+.sheet2 col.c5 { width: 11.184%; }
+.sheet2 col.c6 { width: 6.976%; }
+.sheet2 col.c7 { width: 11.184%; }
+.sheet2 col.c8 { width: 6.976%; }
+.sheet2 col.c9 { width: 11.184%; }
+.sheet2 col.c10 { width: 6.976%; }
+.sheet2 col.c11 { width: 11.184%; }
+.sheet2 col.c12 { width: 6.976%; }
+.sheet3 col.c1 { width: 4.6%; }
+.sheet3 col.c2 { width: 4.6%; }
+.sheet3 col.c3 { width: 11.184%; }
+.sheet3 col.c4 { width: 6.976%; }
+.sheet3 col.c5 { width: 11.184%; }
+.sheet3 col.c6 { width: 6.976%; }
+.sheet3 col.c7 { width: 11.184%; }
+.sheet3 col.c8 { width: 6.976%; }
+.sheet3 col.c9 { width: 11.184%; }
+.sheet3 col.c10 { width: 6.976%; }
+.sheet3 col.c11 { width: 11.184%; }
+.sheet3 col.c12 { width: 6.976%; }
+.sheet4 col.c1 { width: 4.6%; }
+.sheet4 col.c2 { width: 4.6%; }
+.sheet4 col.c3 { width: 11.397%; }
+.sheet4 col.c4 { width: 6.617%; }
+.sheet4 col.c5 { width: 10.744%; }
+.sheet4 col.c6 { width: 6.617%; }
+.sheet4 col.c7 { width: 12.415%; }
+.sheet4 col.c8 { width: 6.617%; }
+.sheet4 col.c9 { width: 10.744%; }
+.sheet4 col.c10 { width: 6.617%; }
+.sheet4 col.c11 { width: 12.415%; }
+.sheet4 col.c12 { width: 6.617%; }
+.sheet5 col.c1 { width: 4.6%; }
+.sheet5 col.c2 { width: 4.6%; }
+.sheet5 col.c3 { width: 11.184%; }
+.sheet5 col.c4 { width: 6.976%; }
+.sheet5 col.c5 { width: 11.184%; }
+.sheet5 col.c6 { width: 6.976%; }
+.sheet5 col.c7 { width: 11.184%; }
+.sheet5 col.c8 { width: 6.976%; }
+.sheet5 col.c9 { width: 11.184%; }
+.sheet5 col.c10 { width: 6.976%; }
+.sheet5 col.c11 { width: 11.184%; }
+.sheet5 col.c12 { width: 6.976%; }
+
+/* Младшие классы: 1–4 классы, по 5 дней и два столбца на день. */
+.junior-grade1 col.c1, .junior-grade2 col.c1, .junior-grade3 col.c1, .junior-grade4 col.c1 { width: 4.6%; }
+.junior-grade1 col.c2, .junior-grade2 col.c2, .junior-grade3 col.c2, .junior-grade4 col.c2 { width: 3.6%; }
+.junior-grade1 col.c3, .junior-grade2 col.c3, .junior-grade3 col.c3, .junior-grade4 col.c3 { width: 14%; }
+.junior-grade1 col.c4, .junior-grade2 col.c4, .junior-grade3 col.c4, .junior-grade4 col.c4 { width: 4.36%; }
+.junior-grade1 col.c5, .junior-grade2 col.c5, .junior-grade3 col.c5, .junior-grade4 col.c5 { width: 14%; }
+.junior-grade1 col.c6, .junior-grade2 col.c6, .junior-grade3 col.c6, .junior-grade4 col.c6 { width: 4.36%; }
+.junior-grade1 col.c7, .junior-grade2 col.c7, .junior-grade3 col.c7, .junior-grade4 col.c7 { width: 14%; }
+.junior-grade1 col.c8, .junior-grade2 col.c8, .junior-grade3 col.c8, .junior-grade4 col.c8 { width: 4.36%; }
+.junior-grade1 col.c9, .junior-grade2 col.c9, .junior-grade3 col.c9, .junior-grade4 col.c9 { width: 14%; }
+.junior-grade1 col.c10, .junior-grade2 col.c10, .junior-grade3 col.c10, .junior-grade4 col.c10 { width: 4.36%; }
+.junior-grade1 col.c11, .junior-grade2 col.c11, .junior-grade3 col.c11, .junior-grade4 col.c11 { width: 14%; }
+.junior-grade1 col.c12, .junior-grade2 col.c12, .junior-grade3 col.c12, .junior-grade4 col.c12 { width: 4.36%; }
+
+/* Старшие классы: отдаём немного ширины у кабинета предмету, чтобы длинные
+   названия не обрывались посреди слова. Кабинет при необходимости переносится. */
+table.sched:not([class*="junior-"]) col.c3,
+table.sched:not([class*="junior-"]) col.c5,
+table.sched:not([class*="junior-"]) col.c7,
+table.sched:not([class*="junior-"]) col.c9,
+table.sched:not([class*="junior-"]) col.c11 {
+  width: 12.35%;
+}
+
+table.sched:not([class*="junior-"]) col.c4,
+table.sched:not([class*="junior-"]) col.c6,
+table.sched:not([class*="junior-"]) col.c8,
+table.sched:not([class*="junior-"]) col.c10,
+table.sched:not([class*="junior-"]) col.c12 {
+  width: 5.8%;
+}

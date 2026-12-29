@@ -1,0 +1,622 @@
+:root {
+  --page-bg: #eef3fb;
+  --header-bg: #3d6da8;
+  --header-text: #ffffff;
+  --class-bg: #b8d0ea;
+  --lesson-bg: #dce9f7;
+  --subject-bg: #eaf2fb;
+  --room-bg: #cfe0f5;
+  --border-color: #7fa0c4;
+  --text-color: #17324f;
+  --accent: #2c5282;
+  --accent-light: #6699cc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--page-bg);
+  font-family: 'Bahnschrift SemiCondensed', 'Bahnschrift SemiLight SemiConde', 'Bahnschrift', 'Arial Narrow', 'Segoe UI Semibold', 'Segoe UI', Arial, sans-serif;
+  color: var(--text-color);
+}
+
+h1 {
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(16px, 3vw, 26px);
+  margin: 0 0 16px;
+  color: var(--accent);
+  letter-spacing: 0.3px;
+}
+
+/* ---------- tabs ---------- */
+
+.program-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 12px;
+}
+
+.program-btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 1px solid var(--accent-light);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--accent);
+  font: inherit;
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: bold;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.program-btn:hover {
+  background: #dbe9f9;
+}
+
+.program-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.tabbtn {
+  font-family: inherit;
+  font-size: clamp(11px, 1.6vw, 16px);
+  font-weight: bold;
+  padding: 8px 16px;
+  border: 1px solid var(--accent-light);
+  background: #ffffff;
+  color: var(--accent);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tabbtn:hover {
+  background: #dbe9f9;
+}
+
+.tabbtn.active {
+  background: var(--header-bg);
+  color: #ffffff;
+  border-color: var(--header-bg);
+  border-bottom: 3px solid var(--accent);
+}
+
+/* ---------- panels ---------- */
+
+.tabpanel {
+  display: none;
+}
+
+.tabpanel.active {
+  display: block;
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 1900px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(44, 82, 130, 0.25);
+  padding: 4px;
+  overflow-x: auto;
+}
+
+/* ---------- table core ---------- */
+
+table.sched {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 980px;
+}
+
+table.sched th,
+table.sched td {
+  border: 1px solid var(--border-color);
+  padding: clamp(1px, 0.5vw, 6px) clamp(2px, 0.6vw, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+  text-align: center;
+  vertical-align: middle;
+  background-color: #ffffff;
+  color: var(--text-color);
+}
+
+/* subtle row highlight on hover (desktop) without breaking role colors */
+table.sched tbody tr:hover td {
+  filter: brightness(0.96);
+}
+
+/* ---------- role-based typography (kept proportional to the original workbook) ---------- */
+
+.cell-header {
+  background-color: var(--header-bg);
+  color: var(--header-text);
+  font-weight: bold;
+}
+
+/* "Клас" / "Урок" — originally 22pt */
+.cell-topleft {
+  font-size: clamp(11px, 0.97vw, 15.5px);
+}
+
+/* day-of-week banner — originally 48pt */
+.cell-day {
+  font-size: clamp(20px, 2.13vw, 34px);
+}
+
+/* "Прадмет" / "каб." sub-header — originally 26pt */
+.cell-subhead {
+  font-size: clamp(12px, 1.15vw, 18.5px);
+}
+
+/* class label (e.g. "5А"), spans the whole block — originally 36pt bold */
+.cell-class {
+  font-size: clamp(15px, 1.59vw, 25.5px);
+  font-weight: bold;
+  background-color: var(--class-bg);
+  color: var(--accent);
+}
+
+/* lesson number — originally 20pt bold */
+.cell-lesson {
+  position: relative;
+  font-size: clamp(10px, 0.89vw, 14px);
+  font-weight: bold;
+  background-color: var(--lesson-bg);
+  color: var(--accent);
+}
+
+/* subject name — originally 36pt, regular weight */
+table.sched td.cell-subject {
+  font-size: clamp(14px, 1.5vw, 24px);
+  font-weight: normal;
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+/* room number — originally 36pt bold */
+table.sched td.cell-room {
+  font-size: clamp(11px, 1.15vw, 18px);
+  font-weight: bold;
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.bg-subject {
+  background-color: var(--subject-bg);
+}
+
+.bg-room {
+  background-color: var(--room-bg);
+  color: var(--accent);
+}
+
+/* Младшие классы: предмет почти как у старших, переносится на следующую
+   строку; номер урока уже. Высота строки растёт автоматически. */
+table.sched[class*="junior-"] .cell-class {
+  font-size: clamp(13px, 1.35vw, 20px);
+}
+
+table.sched[class*="junior-"] .cell-lesson {
+  font-size: clamp(10px, 0.85vw, 13px);
+}
+
+table.sched[class*="junior-"] .cell-subject {
+  font-size: clamp(14px, 1.45vw, 22px);
+  padding-top: clamp(2px, 0.35vw, 5px);
+  padding-bottom: clamp(2px, 0.35vw, 5px);
+}
+
+table.sched[class*="junior-"] .lesson-del {
+  width: 14px;
+  height: 14px;
+  right: 1px;
+  font-size: 11px;
+}
+
+/* ---------- class management ---------- */
+
+.class-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1900px;
+  margin: 0 auto 8px;
+}
+
+.class-add {
+  padding: 6px 12px;
+  border: 1px dashed var(--accent-light);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--accent);
+  font: inherit;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.class-add:hover {
+  background: #dbe9f9;
+}
+
+.class-add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.class-name {
+  display: block;
+}
+
+.class-del {
+  display: block;
+  margin: 4px auto 0;
+  padding: 1px 3px;
+  border: 1px solid #d8a3a0;
+  border-radius: 4px;
+  background: #fff4f3;
+  color: #a33;
+  font: inherit;
+  font-size: clamp(8px, 0.75vw, 10px);
+  font-weight: normal;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.class-del:hover {
+  border-color: #b52b27;
+  background: #fde3e1;
+  opacity: 1;
+}
+
+.class-del:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.history-delete {
+  padding: 4px 10px;
+  border: 1px solid #d8a3a0;
+  border-radius: 6px;
+  background: #fff4f3;
+  color: #a33;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.history-delete:hover {
+  border-color: #b52b27;
+  background: #fde3e1;
+}
+
+.history-delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- add / remove lesson controls ---------- */
+
+.lesson-del {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d9534f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, background 0.12s ease;
+  z-index: 1;
+}
+
+.lesson-row:hover .lesson-del,
+.lesson-del:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lesson-del:hover {
+  background: #b52b27;
+}
+
+.lesson-del:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cell-add {
+  background-color: #f4f8fd;
+  padding: 2px;
+}
+
+.lesson-add {
+  font-family: inherit;
+  font-size: clamp(10px, 0.9vw, 14px);
+  font-weight: bold;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent-light);
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+/* кнопка появляется при наведении на последний урок класса (следующая строка — эта) */
+.lesson-row:hover + .lesson-add-row .lesson-add,
+.lesson-add-row:hover .lesson-add,
+.lesson-add:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lesson-add:hover {
+  background: #dbe9f9;
+}
+
+/* на устройствах без мыши (планшет) кнопки видны сразу */
+@media (hover: none) {
+  .lesson-del,
+  .lesson-add {
+    opacity: 0.75;
+    pointer-events: auto;
+  }
+}
+
+/* ---------- add lesson dialog ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 50, 79, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.lesson-modal {
+  width: min(360px, 100%);
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 8px 30px rgba(23, 50, 79, 0.35);
+}
+
+.lesson-modal h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.lesson-modal label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text-color);
+}
+
+.lesson-modal input,
+.lesson-modal select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+.lesson-modal input:focus,
+.lesson-modal select:focus {
+  outline: 2px solid var(--accent-light);
+  outline-offset: -1px;
+}
+
+.modal-error {
+  margin-top: 6px;
+  color: #a33;
+  font-size: 13px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.modal-actions button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent-light);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.modal-actions button.primary {
+  background: var(--header-bg);
+  border-color: var(--header-bg);
+  color: #ffffff;
+}
+
+.modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- teacher schedule ---------- */
+
+.table-wrap.teachers-wrap {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+table.sched.teachers {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+
+table.sched.teachers col.t-num {
+  width: 3%;
+}
+
+table.sched.teachers col.t-name {
+  width: 13.2%;
+}
+
+table.sched.teachers col.t-cell {
+  width: 2.465%;
+}
+
+table.sched.teachers th,
+table.sched.teachers td {
+  padding: 1px 2px;
+  font-size: clamp(8px, 0.78vw, 12px);
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+table.sched.teachers .teacher-num-head,
+table.sched.teachers .teacher-name-head {
+  font-size: clamp(10px, 0.95vw, 15px);
+}
+
+table.sched.teachers .teacher-day {
+  padding: 2px 1px;
+  font-size: clamp(12px, 1.15vw, 22px);
+}
+
+table.sched.teachers .teacher-lesson-head {
+  font-size: clamp(8px, 0.78vw, 12px);
+}
+
+table.sched.teachers .teacher-number {
+  font-weight: bold;
+  color: var(--accent);
+}
+
+table.sched.teachers .teacher-name {
+  padding-left: 4px;
+  font-size: clamp(10px, 0.95vw, 14px);
+  font-weight: bold;
+  text-align: left;
+  white-space: normal;
+}
+
+table.sched.teachers .teacher-cell {
+  text-align: center;
+}
+
+table.sched.teachers .teacher-cell.has-class {
+  color: var(--accent);
+  font-weight: bold;
+  background-color: var(--subject-bg);
+}
+
+table.sched.teachers .teacher-empty {
+  padding: 18px;
+  color: #666;
+  font-size: 14px;
+}
+
+.teacher-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 auto 8px;
+}
+
+.teacher-delete {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 4px;
+  border: 1px solid #d8a3a0;
+  border-radius: 4px;
+  background: #fff4f3;
+  color: #a33;
+  font: inherit;
+  font-size: 9px;
+  font-weight: normal;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.teacher-delete:hover {
+  border-color: #b52b27;
+  background: #fde3e1;
+}
+
+.teacher-cell-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: none;
+  outline: 2px solid var(--accent);
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-align: center;
+}
