@@ -12,6 +12,7 @@ import {
 } from '../api';
 import { EditableTeacherCell } from './EditableTeacherCell';
 import { AddTeacherDialog } from './AddTeacherDialog';
+import { LoadingState } from './LoadingState';
 
 export function TeacherScheduleEditor() {
   const [snapshot, setSnapshot] = useState<TeacherScheduleSnapshot | null>(null);
@@ -104,13 +105,13 @@ export function TeacherScheduleEditor() {
     );
   }
 
-  if (!snapshot) return <div style={{ padding: 24 }}>Загрузка...</div>;
+  if (!snapshot) return <LoadingState label="Загрузка расписания учителей…" />;
 
   const { days, teachers } = snapshot;
   const totalColumns = 2 + days.reduce((sum, day) => sum + day.lessonCount, 0);
 
   return (
-    <>
+    <div className="teacher-schedule-content">
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
         <div style={{ color: '#666', fontSize: 13 }}>
           Нажмите на ячейку, чтобы вписать класс. Очистите значение, чтобы удалить класс из ячейки.
@@ -223,6 +224,6 @@ export function TeacherScheduleEditor() {
           onSubmit={handleAddTeacher}
         />
       )}
-    </>
+    </div>
   );
 }

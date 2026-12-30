@@ -19,6 +19,7 @@ import { ScheduleTable } from './components/ScheduleTable';
 import { ImportButton } from './components/ImportButton';
 import { HistoryPanel } from './components/HistoryPanel';
 import { TeacherScheduleEditor } from './components/TeacherScheduleEditor';
+import { LoadingState } from './components/LoadingState';
 
 type EditorView = 'classes' | 'teachers';
 
@@ -34,6 +35,7 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [view, setView] = useState<EditorView>('classes');
+  const [teacherVisited, setTeacherVisited] = useState(false);
 
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
@@ -82,6 +84,7 @@ export default function App() {
       setError(null);
       setAuthError('Сессия закончилась. Войдите снова.');
       setView('classes');
+      setTeacherVisited(false);
     }
     window.addEventListener('schedule:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('schedule:unauthorized', handleUnauthorized);
@@ -98,6 +101,7 @@ export default function App() {
       setLoginPassword('');
       setSession(nextSession);
       setView('classes');
+      setTeacherVisited(false);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Не удалось войти');
     } finally {
@@ -112,6 +116,7 @@ export default function App() {
     setError(null);
     setAuthError(null);
     setView('classes');
+    setTeacherVisited(false);
   }
 
   if (!session) {
@@ -164,6 +169,16 @@ export default function App() {
   }
 
   const programLabel = SCHEDULE_PROGRAMS.find((item) => item.id === session.program)?.label ?? '';
+  const activeProgram = session.program;
+  const activeSheet = schedule
+    ? schedule.sheets.find((s) => s.id === activeSheetId) ?? schedule.sheets[0] ?? null
+    : null;
+
+  function selectView(nextView: EditorView) {
+    if (nextView === view) return;
+    if (nextView === 'teachers') setTeacherVisited(true);
+    setView(nextView);
+  }
 
   const header = (
     <>
@@ -202,64 +217,20 @@ export default function App() {
         <button
           type="button"
           className={`program-btn${view === 'classes' ? ' active' : ''}`}
-          onClick={() => setView('classes')}
+          onClick={() => selectView('classes')}
         >
           Расписание классов
         </button>
         <button
           type="button"
           className={`program-btn${view === 'teachers' ? ' active' : ''}`}
-          onClick={() => setView('teachers')}
+          onClick={() => selectView('teachers')}
         >
           Расписание учителей
         </button>
       </div>
     </>
   );
-
-  if (view === 'teachers') {
-    return (
-      <div style={{ padding: 16 }}>
-        {header}
-        <TeacherScheduleEditor />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div style={{ padding: 16 }}>
-        {header}
-        <div style={{ padding: '24px 8px', maxWidth: 560 }}>
-          <div style={{ color: '#a33' }}>
-            Не удалось загрузить расписание: {error.message}
-            <br />
-            Проверьте, что backend запущен и доступен.
-          </div>
-          <button
-            type="button"
-            onClick={() => setReloadKey((key) => key + 1)}
-            style={{ marginTop: 12, padding: '8px 16px', cursor: 'pointer' }}
-          >
-            Повторить
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!schedule) {
-    return (
-      <div style={{ padding: 16 }}>
-        {header}
-        <div style={{ padding: 24 }}>Загрузка...</div>
-      </div>
-    );
-  }
-
-  const activeSheet =
-    schedule.sheets.find((s) => s.id === activeSheetId) ?? schedule.sheets[0] ?? null;
-  const activeProgram = session.program;
 
   function applyMutationResult(result: ScheduleMutationResult) {
     setSchedule(result.schedule);
@@ -318,9 +289,25 @@ export default function App() {
     applyMutationResult(result);
   }
 
-  return (
-    <div style={{ padding: 16 }}>
-      {header}
+  const classesView = error ? (
+    <div style={{ padding: '24px 8px', maxWidth: 560 }}>
+      <div style={{ color: '#a33' }}>
+        Не удалось загрузить расписание: {error.message}
+        <br />
+        Проверьте, что backend запущен и доступен.
+      </div>
+      <button
+        type="button"
+        onClick={() => setReloadKey((key) => key + 1)}
+        style={{ marginTop: 12, padding: '8px 16px', cursor: 'pointer' }}
+      >
+        Повторить
+      </button>
+    </div>
+  ) : !schedule ? (
+    <LoadingState />
+  ) : (
+    <div className="schedule-content">
       <div
         style={{
           display: 'flex',
@@ -343,21 +330,45 @@ export default function App() {
             activeId={activeSheet.id}
             onSelect={setActiveSheetId}
           />
-          <ScheduleTable
-            key={activeSheet.id}
-            sheet={activeSheet}
-            program={activeProgram}
-            onCellSave={handleCellSave}
-            onAddLesson={handleAddLesson}
-            onDeleteLesson={handleDeleteLesson}
-            onAddClass={handleAddClass}
-            onDeleteClass={handleDeleteClass}
-          />
+          <div className="schedule-stage" key={activeSheet.id}>
+            <ScheduleTable
+              key={activeSheet.id}
+              sheet={activeSheet}
+              program={activeProgram}
+              onCellSave={handleCellSave}
+              onAddLesson={handleAddLesson}
+              onDeleteLesson={handleDeleteLesson}
+              onAddClass={handleAddClass}
+              onDeleteClass={handleDeleteClass}
+            />
+          </div>
         </>
       ) : (
         <div style={{ maxWidth: 900, margin: '24px auto', color: '#555' }}>
           Расписание для раздела «{programLabel}» пусто — импортируйте Excel-файл.
         </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div style={{ padding: 16 }}>
+      {header}
+      <section
+        className={`editor-view${view === 'classes' ? ' is-active' : ''}`}
+        aria-label="Расписание классов"
+        hidden={view !== 'classes'}
+      >
+        {classesView}
+      </section>
+      {teacherVisited && (
+        <section
+          className={`editor-view${view === 'teachers' ? ' is-active' : ''}`}
+          aria-label="Расписание учителей"
+          hidden={view !== 'teachers'}
+        >
+          <TeacherScheduleEditor />
+        </section>
       )}
     </div>
   );
