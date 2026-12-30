@@ -217,12 +217,16 @@ table.sched td.cell-subject {
 
 /* room number — originally 36pt bold */
 table.sched td.cell-room {
-  font-size: clamp(11px, 1.15vw, 18px);
+  font-size: clamp(10px, 1.05vw, 17px);
   font-weight: bold;
   line-height: 1.05;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  /* Длинные названия кабинетов («спарт.зала», «спапрт.зала») не переносим:
+     для них заранее чуть уменьшены шрифт и боковые отступы. */
+  white-space: nowrap;
+  overflow-wrap: normal;
   text-overflow: clip;
+  padding-left: clamp(1px, 0.15vw, 2px);
+  padding-right: clamp(1px, 0.15vw, 2px);
 }
 
 .bg-subject {
