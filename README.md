@@ -52,10 +52,16 @@ backend сессия истекает и нужно войти снова.
 npm run build
 ```
 
-Backend больше не раздаёт статику редактора. Собранный `dist` предназначен
-для отдельного frontend-контейнера с nginx (будет добавлен на этапе Docker).
-Пока для локальной работы используйте `npm run dev`; Vite обращается к API
-на порту 4000.
+Backend не раздаёт статику редактора. Для production используется
+`Dockerfile`: на первом этапе Node 24 собирает `dist`, на втором nginx
+отдаёт готовые файлы и проксирует `/api/` и `/kiosk` на `backend:4000`.
+`VITE_API_KEY` передаётся при сборке как build-аргумент. Конфиг — в
+`nginx.conf`, исключения сборки — в `.dockerignore`.
+
+Весь стек (frontend, backend, PostgreSQL) запускается через `compose.yaml`
+из корня репозитория backend, когда папки frontend и backend лежат рядом.
+Для обычной локальной разработки по-прежнему можно использовать
+`npm run dev`; Vite обращается к API на порту 4000.
 
 ## Как это работает
 
@@ -139,6 +145,9 @@ Backend больше не раздаёт статику редактора. Со
 
 ```
 schedule-frontend/
+  Dockerfile               # сборка React и упаковка в nginx
+  .dockerignore
+  nginx.conf               # статика + прокси /api и /kiosk
   src/
     types.ts               # типы, зеркалящие модель backend'а
     api.ts                 # fetch-клиент, API-ключ, вход и сессия
