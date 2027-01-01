@@ -8,6 +8,7 @@ interface ScheduleTableProps {
   sheet: Sheet;
   program: ScheduleProgram;
   onCellSave: (params: {
+    lockToken: string;
     className: string;
     lessonNumber: string;
     day: string;
@@ -189,10 +190,13 @@ export function ScheduleTable({
                     <Fragment key={d.day}>
                       <EditableCell
                         className="cell-subject bg-subject"
+                        target={{ field: 'subject', program, sheetId: sheet.id,
+                          className: cls.name, lessonNumber: lesson.number, day: d.day }}
                         value={d.subject}
                         breakBeforeParenthesis={isJunior}
-                        onSave={(newValue) =>
+                        onSave={(newValue, lockToken) =>
                           onCellSave({
+                            lockToken,
                             className: cls.name,
                             lessonNumber: lesson.number,
                             day: d.day,
@@ -202,9 +206,12 @@ export function ScheduleTable({
                       />
                       <EditableCell
                         className="cell-room bg-room"
+                        target={{ field: 'room', program, sheetId: sheet.id,
+                          className: cls.name, lessonNumber: lesson.number, day: d.day }}
                         value={d.room}
-                        onSave={(newValue) =>
+                        onSave={(newValue, lockToken) =>
                           onCellSave({
+                            lockToken,
                             className: cls.name,
                             lessonNumber: lesson.number,
                             day: d.day,

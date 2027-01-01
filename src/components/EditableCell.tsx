@@ -1,10 +1,15 @@
 import { Fragment, useState, useRef, useEffect } from 'react';
+import { acquireLock, releaseLock, renewLock, type CellTarget, type Lease } from '../api';
+import { useCellLocked } from './CellLocks';
 
 interface EditableCellProps {
+  target: CellTarget;
+  disabled?: boolean;
+  title?: string;
   value: string;
   className: string;
   breakBeforeParenthesis?: boolean;
-  onSave: (newValue: string) => Promise<void>;
+  onSave: (newValue: string, lockToken: string) => Promise<void>;
 }
 
 function renderValue(value: string, breakBeforeParenthesis: boolean) {
@@ -22,77 +27,125 @@ function renderValue(value: string, breakBeforeParenthesis: boolean) {
 }
 
 export function EditableCell({
-  value,
-  className,
-  breakBeforeParenthesis = false,
-  onSave,
+  value, className, target, disabled, title, breakBeforeParenthesis = false, onSave,
 }: EditableCellProps) {
+  const locked = useCellLocked(target);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-  const [saving, setSaving] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState('');
+  const inputCell = useRef<HTMLTableCellElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const lease = useRef<Lease | null>(null);
+  const mounted = useRef(false);
+  const pending = useRef(false);
+
+  function release() {
+    const current = lease.current;
+    lease.current = null;
+    if (current) void releaseLock(current.token);
+  }
 
   useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      release();
+    };
+  }, []);
 
   useEffect(() => {
-    if (editing) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+    if (!editing) return;
+    input.current?.focus();
+    input.current?.select();
+    const timer = window.setInterval(async () => {
+      const current = lease.current;
+      if (!current) return;
+      try {
+        await renewLock(current.token);
+      } catch {
+        if (lease.current !== current) return;
+        const text = input.current?.value ?? '';
+        release();
+        setEditing(false);
+        window.prompt('Связь с сервером потеряна или блокировка истекла. Скопируйте черновик:', text);
+      }
+    }, 10000);
+    function leavePage() {
+      release();
+      setEditing(false);
     }
+    window.addEventListener('pagehide', leavePage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', leavePage);
+    };
   }, [editing]);
 
-  async function commit() {
-    setEditing(false);
-    if (draft === value) return; // ничего не изменилось — не дёргаем API
-    setSaving(true);
+  async function start() {
+    if (disabled || pending.current || lease.current) return;
+    pending.current = true;
+    setBusy(true);
     try {
-      await onSave(draft);
+      const current = await acquireLock(target);
+      if (!mounted.current || !inputCell.current?.getClientRects().length) {
+        void releaseLock(current.token);
+        return;
+      }
+      lease.current = current;
+      setDraft(current.value);
+      setEditing(true);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Не удалось сохранить');
-      setDraft(value); // откатываем на старое значение при ошибке
+      alert(err instanceof Error ? err.message : 'Не удалось начать редактирование');
     } finally {
-      setSaving(false);
+      pending.current = false;
+      setBusy(false);
     }
   }
 
-  if (editing) {
-    return (
-      <td className={className}>
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commit();
-            if (e.key === 'Escape') {
-              setDraft(value);
-              setEditing(false);
-            }
-          }}
-          style={{
-            width: '100%',
-            border: 'none',
-            outline: '2px solid var(--accent, #2c5282)',
-            font: 'inherit',
-            textAlign: 'center',
-            background: '#fff',
-          }}
-        />
-      </td>
-    );
+  async function finish(cancel = false) {
+    const current = lease.current;
+    if (!current) return;
+    lease.current = null;
+    setEditing(false);
+    const next = target.field === 'teacher' ? draft.trim() : draft;
+    if (cancel || next === current.value) {
+      void releaseLock(current.token);
+      return;
+    }
+    pending.current = true;
+    setBusy(true);
+    try {
+      await onSave(next, current.token);
+    } catch (err) {
+      void releaseLock(current.token);
+      const reason = err instanceof Error ? err.message : 'Не удалось сохранить';
+      window.prompt(reason + '. Скопируйте черновик перед повторной попыткой:', draft);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
+  const occupied = locked && !editing && !busy;
   return (
-    <td
-      className={className}
-      title={value}
-      onClick={() => setEditing(true)}
-      style={{ cursor: 'pointer', opacity: saving ? 0.5 : 1 }}
-    >
-      {renderValue(value, breakBeforeParenthesis)}
+    <td ref={inputCell} className={className}
+      title={occupied ? 'Ячейка занята другим редактором' : title || value}
+      data-locked={occupied || undefined}
+      onClick={editing ? undefined : start}
+      style={{ cursor: busy ? 'wait' : occupied ? 'not-allowed' : 'pointer', opacity: busy ? 0.5 : 1 }}>
+      {editing ? (
+        <input ref={input} className={target.field === 'teacher' ? 'teacher-cell-input' : 'schedule-input'}
+          aria-label={title || target.field} value={draft}
+          onChange={event => setDraft(event.target.value)}
+          onBlur={() => finish()}
+          onKeyDown={event => {
+            if (event.key === 'Enter' || event.key === 'Escape') {
+              event.preventDefault();
+              void finish(event.key === 'Escape');
+            }
+          }}
+        />
+      ) : renderValue(value, breakBeforeParenthesis)}
     </td>
   );
 }

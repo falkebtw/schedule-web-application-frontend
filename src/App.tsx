@@ -1,3 +1,4 @@
+import { CellLocks } from './components/CellLocks';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { AuthSession, Schedule, ScheduleMutationResult } from './types';
 import {
@@ -246,6 +247,7 @@ export default function App() {
   }
 
   async function handleCellSave(params: {
+    lockToken: string;
     className: string;
     lessonNumber: string;
     day: string;
@@ -354,22 +356,24 @@ export default function App() {
   return (
     <div style={{ padding: 16 }}>
       {header}
-      <section
-        className={`editor-view${view === 'classes' ? ' is-active' : ''}`}
-        aria-label="Расписание классов"
-        hidden={view !== 'classes'}
-      >
-        {classesView}
-      </section>
-      {teacherVisited && (
+      <CellLocks key={session.sessionToken}>
         <section
-          className={`editor-view${view === 'teachers' ? ' is-active' : ''}`}
-          aria-label="Расписание учителей"
-          hidden={view !== 'teachers'}
+          className={`editor-view${view === 'classes' ? ' is-active' : ''}`}
+          aria-label="Расписание классов"
+          hidden={view !== 'classes'}
         >
-          <TeacherScheduleEditor />
+          {classesView}
         </section>
-      )}
+        {teacherVisited && (
+          <section
+            className={`editor-view${view === 'teachers' ? ' is-active' : ''}`}
+            aria-label="Расписание учителей"
+            hidden={view !== 'teachers'}
+          >
+            <TeacherScheduleEditor />
+          </section>
+        )}
+      </CellLocks>
     </div>
   );
 }

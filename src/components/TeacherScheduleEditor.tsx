@@ -10,7 +10,7 @@ import {
   fetchTeachers,
   updateTeacherCell,
 } from '../api';
-import { EditableTeacherCell } from './EditableTeacherCell';
+import { EditableCell } from './EditableCell';
 import { AddTeacherDialog } from './AddTeacherDialog';
 import { LoadingState } from './LoadingState';
 
@@ -74,11 +74,13 @@ export function TeacherScheduleEditor() {
     teacher: Teacher,
     dayIndex: number,
     lessonNumber: number,
-    className: string
+    className: string,
+    lockToken: string
   ) {
     setBusy(true);
     try {
       const result = await updateTeacherCell({
+        lockToken,
         teacherId: teacher.id,
         dayIndex,
         lessonNumber,
@@ -192,13 +194,15 @@ export function TeacherScheduleEditor() {
                       const lessonNumber = lessonIndex + 1;
                       const value = cells.get(`${dayIndex}-${lessonNumber}`) || '';
                       return (
-                        <EditableTeacherCell
+                        <EditableCell
                           key={`${dayIndex}-${lessonNumber}`}
+                          className={`teacher-cell${value ? ' has-class' : ''}`}
+                          target={{ field: 'teacher', teacherId: teacher.id, dayIndex, lessonNumber }}
                           value={value}
                           title={`${teacher.name}, ${day.name}, урок ${lessonNumber}`}
                           disabled={busy}
-                          onSave={(newValue) =>
-                            handleCellSave(teacher, dayIndex, lessonNumber, newValue)
+                          onSave={(newValue, lockToken) =>
+                            handleCellSave(teacher, dayIndex, lessonNumber, newValue, lockToken)
                           }
                         />
                       );

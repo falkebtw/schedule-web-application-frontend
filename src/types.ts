@@ -35,6 +35,7 @@ export interface Schedule {
 }
 
 export interface CellUpdatePayload {
+  lockToken: string;
   program: ScheduleProgram;
   sheetId: string;
   className: string;

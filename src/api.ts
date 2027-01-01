@@ -342,6 +342,7 @@ export async function deleteTeacher(teacherId: number): Promise<TeacherMutationR
 }
 
 export async function updateTeacherCell(payload: {
+  lockToken: string;
   teacherId: number;
   dayIndex: number;
   lessonNumber: number;
@@ -355,3 +356,35 @@ export async function updateTeacherCell(payload: {
   });
   return handleResponse<TeacherMutationResult>(res);
 }
+
+export type CellTarget =
+  | { field: 'teacher'; teacherId: number; dayIndex: number; lessonNumber: number }
+  | { field: 'subject' | 'room'; program: ScheduleProgram; sheetId: string;
+      className: string; lessonNumber: string; day: string };
+
+export interface Lease { token: string; value: string }
+
+export async function listLocks() {
+  const response = await fetch(`${API_BASE}/api/cell-locks`, {
+    headers: buildHeaders(), signal: AbortSignal.timeout(5000),
+  });
+  return handleResponse<(string | number)[][]>(response);
+}
+
+async function lockRequest<T>(body: object, keepalive = false) {
+  const response = await fetch(`${API_BASE}/api/cell-locks`, {
+    method: 'POST',
+    headers: buildHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(body),
+    keepalive,
+    signal: AbortSignal.timeout(8000),
+  });
+  return handleResponse<T>(response, { notifyUnauthorized: false });
+}
+
+export const acquireLock = (cell: CellTarget) => lockRequest<Lease>({ action: 'acquire', cell });
+export const renewLock = (token: string) => lockRequest<void>({ action: 'renew', token });
+export const releaseLock = (token: string) =>
+  lockRequest<void>({ action: 'release', token }, true).catch(() => {
+    // The server expires abandoned locks even if the tab is already offline.
+  });
