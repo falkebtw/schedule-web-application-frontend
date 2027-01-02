@@ -1,0 +1,87 @@
+name: Frontend CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VITE_API_KEY: ci-test-key
+
+jobs:
+  build:
+    name: Frontend Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --build-arg VITE_API_KEY="$VITE_API_KEY" \
+            -t schedule-frontend:ci \
+            .
+
+      - name: Start frontend container
+        run: |
+          docker run -d \
+            --name frontend-test \
+            --add-host backend:127.0.0.1 \
+            -p 127.0.0.1:8080:80 \
+            schedule-frontend:ci
+
+      - name: Smoke test
+        run: |
+          curl --fail \
+            --silent \
+            --show-error \
+            --retry 5 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            http://127.0.0.1:8080/ \
+            -o /tmp/frontend.html
+
+          grep -q 'id="root"' /tmp/frontend.html
+
+      - name: Show container logs
+        if: failure()
+        run: docker logs frontend-test
+        
+      - name: Cleanup
+        if: always()
+        run: docker rm -f frontend-test || true
+        
